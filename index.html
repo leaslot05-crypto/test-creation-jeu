@@ -220,6 +220,7 @@
       let cheeseCoverage = new Uint8Array(gridSize * gridSize);
       let cheeseCovered = 0;
       let cheeseActive = false;
+      let previousCheesePoint = null;
 
       function setupCanvas() {
         const rect = canvas.getBoundingClientRect();
@@ -616,10 +617,11 @@
         if (!item) return;
         event.preventDefault();
         if (item.spread) {
-          cheeseActive = true;
-          toppingCanvas.setPointerCapture(event.pointerId);
           const point = getToppingPoint(event);
           if (!isInsidePizza(point)) return;
+          cheeseActive = true;
+          previousCheesePoint = point;
+          toppingCanvas.setPointerCapture(event.pointerId);
           drawCheese(point, point);
           markCheese(point);
         } else {
@@ -631,13 +633,10 @@
         if (stage !== 2 || !cheeseActive) return;
         event.preventDefault();
         const point = getToppingPoint(event);
-        if (!isInsidePizza(point)) return;
-        const rect = toppingCanvas.getBoundingClientRect();
-        const previousX = event.movementX / rect.width;
-        const previousY = event.movementY / rect.height;
-        const previous = { x: point.x - previousX, y: point.y - previousY };
-        drawCheese(previous, point);
+        if (!isInsidePizza(point) || !previousCheesePoint) return;
+        drawCheese(previousCheesePoint, point);
         markCheese(point);
+        previousCheesePoint = point;
       }
 
       canvas.addEventListener('pointerdown', startPainting);
@@ -646,8 +645,8 @@
       canvas.addEventListener('pointercancel', () => { activeStroke = null; });
       toppingCanvas.addEventListener('pointerdown', handleToppingPointerDown);
       toppingCanvas.addEventListener('pointermove', handleToppingPointerMove);
-      toppingCanvas.addEventListener('pointerup', () => { cheeseActive = false; });
-      toppingCanvas.addEventListener('pointercancel', () => { cheeseActive = false; });
+      toppingCanvas.addEventListener('pointerup', () => { cheeseActive = false; previousCheesePoint = null; });
+      toppingCanvas.addEventListener('pointercancel', () => { cheeseActive = false; previousCheesePoint = null; });
       mainAction.addEventListener('click', handleAction);
       document.querySelector('#reset').addEventListener('click', resetCurrentOrder);
       new ResizeObserver(setupCanvas).observe(canvas);
