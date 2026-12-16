@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#fff6e8">
-  <meta name="description" content="Étale la sauce tomate sur ta pizza avec la souris ou le doigt !">
-  <title>Pizzaïolo — À toi d'étaler la sauce !</title>
+  <meta name="description" content="Accueille des clients, prépare leurs pizzas et sers-les dans ta mini-pizzeria !">
+  <title>Pizzaïolo — Les commandes sont ouvertes !</title>
   <style>
     :root {
       color-scheme: light;
@@ -27,14 +27,14 @@
                   radial-gradient(ellipse at 92% 84%, #f5d8ca 0, transparent 30%), var(--cream);
     }
     button { font: inherit; }
-    .page { width: min(100% - 32px, 840px); margin: 0 auto; padding: 34px 0 28px; }
+    .page { width: min(100% - 32px, 900px); margin: 0 auto; padding: 30px 0 28px; }
     header { text-align: center; margin-bottom: 20px; }
     .eyebrow { margin: 0 0 7px; color: var(--tomato-dark); font-size: .75rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
     h1 { margin: 0; font-size: clamp(2.2rem, 7vw, 3.8rem); line-height: 1; letter-spacing: -.055em; }
     h1 span { color: var(--tomato); }
-    .intro { max-width: 490px; margin: 12px auto 0; color: var(--muted); line-height: 1.55; }
-    .game { display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, .75fr); align-items: center; gap: clamp(24px, 6vw, 62px); width: min(100%, 720px); margin: 0 auto; }
-    .pizza-wrap { display: grid; place-items: center; padding: 9px; }
+    .intro { max-width: 520px; margin: 12px auto 0; color: var(--muted); line-height: 1.55; }
+    .game { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, .82fr); align-items: center; gap: clamp(22px, 5vw, 54px); width: min(100%, 790px); margin: 0 auto; }
+    .pizza-wrap { display: grid; place-items: center; padding: 8px; }
     .pizza {
       position: relative;
       width: min(100%, 410px);
@@ -47,50 +47,64 @@
       touch-action: none;
       user-select: none;
     }
-    .pizza::before {
-      position: absolute;
-      inset: 9%;
-      border: 2px solid #e8bc70;
-      border-radius: 50%;
-      content: "";
-      pointer-events: none;
-    }
+    .pizza::before { position: absolute; inset: 9%; border: 2px solid #e8bc70; border-radius: 50%; content: ""; pointer-events: none; }
     .dough-speckle {
-      position: absolute;
-      inset: 12%;
-      border-radius: 50%;
-      opacity: .46;
+      position: absolute; inset: 12%; border-radius: 50%; opacity: .46;
       background-image: radial-gradient(ellipse, #c99a56 0 1px, transparent 1.6px), radial-gradient(ellipse, #fff2c9 0 1.4px, transparent 2px);
-      background-position: 8px 15px, 22px 4px;
-      background-size: 37px 31px, 49px 43px;
-      pointer-events: none;
+      background-position: 8px 15px, 22px 4px; background-size: 37px 31px, 49px 43px; pointer-events: none;
     }
-    canvas { position: absolute; inset: 13%; width: 74%; height: 74%; border-radius: 50%; cursor: crosshair; touch-action: none; }
-    .side { padding: 8px 0; }
-    .step { display: inline-flex; align-items: center; gap: 7px; padding: 7px 11px; border: 1px solid #ecd8bd; border-radius: 99px; color: var(--tomato-dark); background: #fffaf1; font-size: .77rem; font-weight: 800; letter-spacing: .03em; }
-    .side h2 { margin: 15px 0 8px; font-size: clamp(1.35rem, 3vw, 1.8rem); letter-spacing: -.03em; }
-    .instructions { margin: 0; color: var(--muted); line-height: 1.6; }
-    .progress-card { margin: 22px 0 17px; padding: 15px; border: 1px solid #efdfc6; border-radius: 17px; background: #fffaf2c9; }
-    .progress-heading { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 9px; font-size: .87rem; font-weight: 800; }
+    canvas { position: absolute; z-index: 1; inset: 13%; width: 74%; height: 74%; border-radius: 50%; cursor: crosshair; touch-action: none; }
+    .topping-layer { position: absolute; z-index: 2; inset: 13%; overflow: hidden; border-radius: 50%; pointer-events: none; }
+    .topping { position: absolute; transform: translate(-50%, -50%); font-size: clamp(18px, 5vw, 28px); filter: drop-shadow(0 1px 1px #68452966); pointer-events: none; animation: plop .2s ease-out both; }
+    @keyframes plop { from { opacity: 0; scale: .35; } to { opacity: 1; scale: 1; } }
+    .side { padding: 4px 0; }
+    .customer { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; padding: 12px; border: 1px solid #efdfc6; border-radius: 17px; background: #fffaf2d9; }
+    .customer-avatar { display: grid; flex: 0 0 52px; width: 52px; height: 52px; place-items: center; border-radius: 50%; background: #f7e6c6; font-size: 2rem; }
+    .customer-name { margin: 0 0 3px; font-size: .87rem; font-weight: 800; }
+    .customer-order { margin: 0; color: var(--muted); font-size: .83rem; line-height: 1.4; }
+    .order-count { margin-left: auto; align-self: flex-start; color: var(--tomato-dark); font-size: .72rem; font-weight: 800; white-space: nowrap; }
+    .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin: 0 0 16px; padding: 0; list-style: none; }
+    .steps li { padding: 7px 3px; border: 1px solid #ecdcc6; border-radius: 10px; color: #9a8978; background: #fffaf1; text-align: center; font-size: .68rem; font-weight: 800; }
+    .steps li.active { border-color: #df8d70; color: var(--tomato-dark); background: #fff0e8; }
+    .steps li.done { border-color: #c9d8b8; color: var(--green); background: #f1f7e9; }
+    .step-label { display: inline-flex; align-items: center; gap: 7px; padding: 7px 11px; border: 1px solid #ecd8bd; border-radius: 99px; color: var(--tomato-dark); background: #fffaf1; font-size: .75rem; font-weight: 800; letter-spacing: .03em; }
+    .side h2 { margin: 12px 0 7px; font-size: clamp(1.3rem, 3vw, 1.7rem); letter-spacing: -.03em; }
+    .instructions { min-height: 48px; margin: 0; color: var(--muted); font-size: .9rem; line-height: 1.55; }
+    .progress-card { margin: 15px 0 13px; padding: 13px; border: 1px solid #efdfc6; border-radius: 15px; background: #fffaf2c9; }
+    .progress-heading { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 8px; font-size: .83rem; font-weight: 800; }
     #percentage { color: var(--tomato-dark); font-variant-numeric: tabular-nums; }
-    .track { height: 11px; overflow: hidden; border-radius: 99px; background: #f0e2d0; }
+    .track { height: 10px; overflow: hidden; border-radius: 99px; background: #f0e2d0; }
     .fill { width: 0; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #e67646, #b93429); transition: width .18s ease; }
-    .message { min-height: 42px; margin: 12px 0 0; color: var(--green); font-size: .9rem; font-weight: 700; line-height: 1.45; }
-    .reset { width: 100%; padding: 12px 15px; border: 0; border-radius: 13px; color: white; background: var(--tomato); box-shadow: 0 4px 0 #a7362a; font-weight: 800; cursor: pointer; transition: transform .15s, background .15s; }
-    .reset:hover { transform: translateY(-2px); background: var(--tomato-dark); }
-    .reset:active { transform: translateY(1px); box-shadow: 0 2px 0 #a7362a; }
-    .reset:focus-visible { outline: 3px solid #d79b48; outline-offset: 3px; }
-    .tip { margin: 13px 0 0; color: var(--muted); font-size: .78rem; line-height: 1.45; }
-    @media (max-width: 620px) {
-      .page { padding-top: 26px; }
-      .game { grid-template-columns: 1fr; gap: 18px; }
+    .message { min-height: 38px; margin: 10px 0 0; color: var(--green); font-size: .85rem; font-weight: 700; line-height: 1.4; }
+    .topping-panel { margin: 13px 0; }
+    .topping-help { margin: 0 0 9px; color: var(--muted); font-size: .82rem; line-height: 1.45; }
+    .topping-options { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .topping-choice { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-height: 43px; padding: 8px 10px; border: 1px solid #e9dbc7; border-radius: 12px; color: var(--ink); background: #fffaf2; cursor: pointer; font-size: .82rem; font-weight: 700; }
+    .topping-choice:hover, .topping-choice.selected { border-color: #df987d; background: #fff0e8; }
+    .topping-choice:disabled { opacity: .62; cursor: default; }
+    .topping-count { color: var(--tomato-dark); font-size: .72rem; white-space: nowrap; }
+    .bake-panel { margin: 15px 0; padding: 14px; border: 1px solid #efdfc6; border-radius: 15px; background: #fffaf2; text-align: center; }
+    .oven { font-size: 2.1rem; }
+    .bake-panel p { margin: 5px 0 10px; color: var(--muted); font-size: .84rem; }
+    .main-action, .reset { width: 100%; padding: 12px 14px; border: 0; border-radius: 13px; color: white; background: var(--tomato); box-shadow: 0 4px 0 #a7362a; font-weight: 800; cursor: pointer; transition: transform .15s, background .15s, opacity .15s; }
+    .main-action:hover:not(:disabled), .reset:hover { transform: translateY(-2px); background: var(--tomato-dark); }
+    .main-action:active:not(:disabled), .reset:active { transform: translateY(1px); box-shadow: 0 2px 0 #a7362a; }
+    .main-action:disabled { opacity: .48; cursor: not-allowed; box-shadow: none; }
+    .reset { margin-top: 9px; border: 1px solid #e9dbc7; color: var(--muted); background: #fffaf2; box-shadow: none; font-size: .82rem; }
+    .reset:hover { color: white; }
+    button:focus-visible { outline: 3px solid #d79b48; outline-offset: 3px; }
+    .tip { margin: 10px 0 0; color: var(--muted); font-size: .76rem; line-height: 1.45; }
+    [hidden] { display: none !important; }
+    @media (max-width: 660px) {
+      .page { padding-top: 23px; }
+      .game { grid-template-columns: 1fr; gap: 16px; }
       .pizza-wrap { width: min(100%, 410px); margin: 0 auto; }
       .pizza { width: min(100%, 350px); }
       .side { width: min(100%, 410px); margin: 0 auto; padding: 0 4px; }
-      .side h2 { margin-top: 11px; }
-      .progress-card { margin: 15px 0 12px; }
+      .steps { margin-bottom: 12px; }
+      .instructions { min-height: 0; }
     }
-    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; } }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; } }
   </style>
 </head>
 <body>
@@ -98,48 +112,98 @@
     <header>
       <p class="eyebrow">🍅 La mini-pizzeria</p>
       <h1>Pizzaïolo <span>!</span></h1>
-      <p class="intro">À toi de jouer : étale la sauce tomate sur la pâte avant d’ajouter les garnitures.</p>
+      <p class="intro">Les clients arrivent avec leurs envies. Prépare leur pizza étape par étape et régale tout le monde !</p>
     </header>
 
-    <section class="game" aria-label="Jeu de préparation de pizza">
+    <section class="game" aria-label="Jeu de préparation de pizzas">
       <div class="pizza-wrap">
-        <div class="pizza" id="pizza" aria-label="Pizza à garnir">
+        <div class="pizza" id="pizza" aria-label="Pizza en préparation">
           <div class="dough-speckle" aria-hidden="true"></div>
-          <canvas id="sauce" aria-label="Zone de pizza : fais glisser pour étaler la sauce tomate"></canvas>
+          <canvas id="sauce" aria-label="Étale la sauce sur la pâte en faisant glisser le doigt ou la souris"></canvas>
+          <div class="topping-layer" id="toppingLayer" aria-hidden="true"></div>
         </div>
       </div>
 
       <div class="side">
-        <span class="step">ÉTAPE 1 · LA SAUCE</span>
-        <h2>Étale comme un vrai pizzaïolo</h2>
-        <p class="instructions">Pose ton doigt ou la souris sur la sauce, puis fais des mouvements circulaires pour la répartir sur toute la pâte.</p>
-        <div class="progress-card">
-          <div class="progress-heading"><span>Pizza recouverte</span><span id="percentage">0 %</span></div>
+        <section class="customer" aria-label="Commande du client">
+          <div class="customer-avatar" id="customerAvatar" aria-hidden="true">🦊</div>
+          <div><p class="customer-name" id="customerName">Léa la renarde</p><p class="customer-order" id="customerOrder">voudrait une pizza…</p></div>
+          <span class="order-count" id="orderCount">Commande 1</span>
+        </section>
+
+        <ol class="steps" aria-label="Étapes de préparation">
+          <li data-step="1" class="active">1 · Sauce</li>
+          <li data-step="2">2 · Garniture</li>
+          <li data-step="3">3 · Four</li>
+          <li data-step="4">4 · Service</li>
+        </ol>
+
+        <span class="step-label" id="stepLabel">ÉTAPE 1 · LA SAUCE</span>
+        <h2 id="stageTitle">La pâte est prête !</h2>
+        <p class="instructions" id="instructions">Étale la sauce tomate sur la pâte, en faisant des mouvements circulaires. Le client attend sa pizza !</p>
+
+        <div class="progress-card" id="saucePanel">
+          <div class="progress-heading"><span>Pizza recouverte de sauce</span><span id="percentage">0 %</span></div>
           <div class="track" id="progressTrack" role="progressbar" aria-label="Pizza recouverte de sauce" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="fill" id="progressFill"></div></div>
           <p class="message" id="message" role="status" aria-live="polite">La sauce est prête. Fais-la glisser doucement sur la pâte !</p>
         </div>
-        <button class="reset" id="reset" type="button">↻ Refaire ma pizza</button>
-        <p class="tip">Astuce de chef : repasse sur les bords, juste avant la croûte. La sauce ne débordera pas !</p>
+
+        <div class="topping-panel" id="toppingPanel" hidden>
+          <p class="topping-help">Choisis une garniture, puis touche la pizza pour la déposer. Il en faut deux de chaque !</p>
+          <div class="topping-options" id="toppingOptions"></div>
+          <p class="message" id="toppingMessage" role="status" aria-live="polite">Prépare la commande du client.</p>
+        </div>
+
+        <div class="bake-panel" id="bakePanel" hidden>
+          <div class="oven" aria-hidden="true">🔥</div>
+          <p id="bakeMessage">Enfourne la pizza quand tu es prêt !</p>
+          <div class="track"><div class="fill" id="bakeFill"></div></div>
+        </div>
+
+        <button class="main-action" id="mainAction" type="button" disabled>Étale assez de sauce pour continuer</button>
+        <button class="reset" id="reset" type="button">↻ Recommencer cette pizza</button>
+        <p class="tip" id="tip">Astuce de chef : repasse sur les bords, juste avant la croûte. La sauce ne débordera pas !</p>
       </div>
     </section>
   </main>
 
   <script>
     (() => {
+      const recipes = [
+        { name: 'fromage et pepperoni', toppings: [{ id: 'cheese', label: 'Fromage', emoji: '🧀' }, { id: 'pepperoni', label: 'Pepperoni', emoji: '🍕' }] },
+        { name: 'fromage et champignons', toppings: [{ id: 'cheese', label: 'Fromage', emoji: '🧀' }, { id: 'mushroom', label: 'Champignons', emoji: '🍄' }] },
+        { name: 'fromage et olives', toppings: [{ id: 'cheese', label: 'Fromage', emoji: '🧀' }, { id: 'olive', label: 'Olives', emoji: '🫒' }] },
+        { name: 'fromage et poivrons', toppings: [{ id: 'cheese', label: 'Fromage', emoji: '🧀' }, { id: 'pepper', label: 'Poivrons', emoji: '🫑' }] }
+      ];
+      const customers = [
+        { name: 'Léa la renarde', emoji: '🦊' }, { name: 'Oscar le panda', emoji: '🐼' },
+        { name: 'Milo le chat', emoji: '🐱' }, { name: 'Zoé la grenouille', emoji: '🐸' },
+        { name: 'Hugo le koala', emoji: '🐨' }, { name: 'Luna la lapine', emoji: '🐰' }
+      ];
       const canvas = document.querySelector('#sauce');
       const context = canvas.getContext('2d');
       const pizza = document.querySelector('#pizza');
+      const toppingLayer = document.querySelector('#toppingLayer');
       const message = document.querySelector('#message');
       const percentage = document.querySelector('#percentage');
       const progressFill = document.querySelector('#progressFill');
       const progressTrack = document.querySelector('#progressTrack');
+      const toppingOptions = document.querySelector('#toppingOptions');
+      const toppingMessage = document.querySelector('#toppingMessage');
+      const mainAction = document.querySelector('#mainAction');
       const gridSize = 26;
       const brushRadius = 0.052;
       const strokes = [];
-      let coverage;
-      let eligibleCells;
+      let coverage = new Uint8Array(gridSize * gridSize);
+      let eligibleCells = 0;
       let activeStroke = null;
-      let hasCelebrated = false;
+      let stage = 1;
+      let orderNumber = 1;
+      let recipe;
+      let customer;
+      let selectedTopping = null;
+      let toppingCounts = {};
+      let bakeTimer = null;
 
       function setupCanvas() {
         const rect = canvas.getBoundingClientRect();
@@ -154,58 +218,46 @@
       function withPizzaClip(draw) {
         const width = canvas.clientWidth;
         const height = canvas.clientHeight;
-        const radius = Math.min(width, height) * 0.485;
         context.save();
         context.beginPath();
-        context.arc(width / 2, height / 2, radius, 0, Math.PI * 2);
+        context.arc(width / 2, height / 2, Math.min(width, height) * 0.485, 0, Math.PI * 2);
         context.clip();
-        draw(width, height);
+        draw(width);
         context.restore();
-      }
-
-      function drawPoint(point, width) {
-        return { x: point.x * width, y: point.y * width };
       }
 
       function drawStroke(stroke, width) {
         if (!stroke.length) return;
         const brush = width * brushRadius * 2;
-        const points = stroke.map((point) => drawPoint(point, width));
+        const points = stroke.map((point) => ({ x: point.x * width, y: point.y * width }));
         context.lineCap = 'round';
         context.lineJoin = 'round';
         context.strokeStyle = 'rgba(177, 47, 34, 0.90)';
         context.lineWidth = brush;
         context.beginPath();
         context.moveTo(points[0].x, points[0].y);
-        if (points.length === 1) {
-          context.lineTo(points[0].x + 0.1, points[0].y + 0.1);
-        } else {
+        if (points.length === 1) context.lineTo(points[0].x + 0.1, points[0].y + 0.1);
+        else {
           for (let index = 1; index < points.length; index += 1) {
             const previous = points[index - 1];
             const current = points[index];
-            const middleX = (previous.x + current.x) / 2;
-            const middleY = (previous.y + current.y) / 2;
-            context.quadraticCurveTo(previous.x, previous.y, middleX, middleY);
+            context.quadraticCurveTo(previous.x, previous.y, (previous.x + current.x) / 2, (previous.y + current.y) / 2);
           }
-          const last = points[points.length - 1];
-          context.lineTo(last.x, last.y);
+          context.lineTo(points[points.length - 1].x, points[points.length - 1].y);
         }
         context.stroke();
-
         context.globalAlpha = 0.28;
         context.strokeStyle = '#ef7950';
         context.lineWidth = brush * 0.42;
         context.stroke();
         context.globalAlpha = 1;
-
         for (let index = 0; index < points.length; index += 3) {
           const point = points[index];
           const seed = Math.sin(point.x * 17.31 + point.y * 41.79 + index * 8.13) * 43758.5453;
           const variation = seed - Math.floor(seed);
-          const radius = brush * (0.035 + variation * 0.035);
           context.beginPath();
           context.fillStyle = variation > 0.5 ? 'rgba(111, 35, 26, 0.42)' : 'rgba(255, 164, 91, 0.5)';
-          context.arc(point.x + (variation - 0.5) * brush * 0.45, point.y + (0.5 - variation) * brush * 0.4, radius, 0, Math.PI * 2);
+          context.arc(point.x + (variation - 0.5) * brush * 0.45, point.y + (0.5 - variation) * brush * 0.4, brush * (0.035 + variation * 0.035), 0, Math.PI * 2);
           context.fill();
         }
       }
@@ -215,7 +267,7 @@
         const height = canvas.clientHeight;
         if (!width || !height) return;
         context.clearRect(0, 0, width, height);
-        withPizzaClip(() => strokes.forEach((stroke) => drawStroke(stroke, width)));
+        withPizzaClip((size) => strokes.forEach((stroke) => drawStroke(stroke, size)));
       }
 
       function setupCoverage() {
@@ -242,9 +294,7 @@
             const x = (column + 0.5) / gridSize - 0.5;
             const y = (row + 0.5) / gridSize - 0.5;
             const index = row * gridSize + column;
-            if (!coverage[index] && Math.hypot(x, y) <= 0.46 && Math.hypot(x - point.x, y - point.y) <= reach) {
-              coverage[index] = 1;
-            }
+            if (!coverage[index] && Math.hypot(x, y) <= 0.46 && Math.hypot(x - point.x, y - point.y) <= reach) coverage[index] = 1;
           }
         }
       }
@@ -264,14 +314,12 @@
         percentage.textContent = `${value} %`;
         progressFill.style.width = `${value}%`;
         progressTrack.setAttribute('aria-valuenow', String(value));
-        if (value >= 78 && !hasCelebrated) {
-          hasCelebrated = true;
-          message.textContent = 'Bravo, pizzaïolo ! Ta sauce est étalée comme il faut. 🍕';
-          pizza.classList.add('ready');
-        } else if (value < 78 && !hasCelebrated) {
-          message.textContent = value > 0
-            ? 'Bien joué ! Continue à étaler la sauce sur les zones claires.'
-            : 'La sauce est prête. Fais-la glisser doucement sur la pâte !';
+        mainAction.disabled = stage === 1 && value < 78;
+        if (stage === 1) {
+          mainAction.textContent = value >= 78 ? 'Continuer vers les garnitures →' : 'Étale assez de sauce pour continuer';
+          message.textContent = value >= 78
+            ? 'Parfait ! Le client a demandé : ' + recipe.name + '. Passe aux garnitures ! 🍕'
+            : value > 0 ? 'Bien joué ! Continue à étaler la sauce sur les zones claires.' : 'La sauce est prête. Fais-la glisser doucement sur la pâte !';
         }
       }
 
@@ -281,7 +329,7 @@
       }
 
       function startPainting(event) {
-        if (event.button !== undefined && event.button !== 0) return;
+        if (stage !== 1 || (event.button !== undefined && event.button !== 0)) return;
         event.preventDefault();
         canvas.setPointerCapture(event.pointerId);
         const point = getPoint(event);
@@ -293,7 +341,7 @@
       }
 
       function paint(event) {
-        if (!activeStroke) return;
+        if (stage !== 1 || !activeStroke) return;
         event.preventDefault();
         const point = getPoint(event);
         const previous = activeStroke[activeStroke.length - 1];
@@ -303,28 +351,175 @@
         updateProgress();
       }
 
-      function stopPainting() {
-        activeStroke = null;
+      function renderToppings() {
+        toppingOptions.replaceChildren(...recipe.toppings.map((item) => {
+          const button = document.createElement('button');
+          button.className = 'topping-choice';
+          button.type = 'button';
+          button.dataset.id = item.id;
+          button.innerHTML = `<span>${item.emoji} ${item.label}</span><span class="topping-count">${toppingCounts[item.id] || 0}/2</span>`;
+          button.disabled = toppingCounts[item.id] >= 2;
+          button.classList.toggle('selected', selectedTopping === item.id);
+          button.addEventListener('click', () => {
+            selectedTopping = item.id;
+            toppingMessage.textContent = `Dépose ${item.label.toLowerCase()} sur la pizza (${toppingCounts[item.id] || 0}/2).`;
+            renderToppings();
+          });
+          return button;
+        }));
+        mainAction.disabled = !recipe.toppings.every((item) => toppingCounts[item.id] >= 2);
+        mainAction.textContent = 'Continuer vers le four →';
       }
 
-      function reset() {
+      function addTopping(event) {
+        if (stage !== 2 || !selectedTopping) return;
+        const item = recipe.toppings.find((topping) => topping.id === selectedTopping);
+        if (!item || toppingCounts[item.id] >= 2) return;
+        const rect = toppingLayer.getBoundingClientRect();
+        const x = (event.clientX - rect.left) / rect.width;
+        const y = (event.clientY - rect.top) / rect.height;
+        if (Math.hypot(x - 0.5, y - 0.5) > 0.47) return;
+        const piece = document.createElement('span');
+        piece.className = 'topping';
+        piece.textContent = item.emoji;
+        piece.style.left = `${x * 100}%`;
+        piece.style.top = `${y * 100}%`;
+        toppingLayer.append(piece);
+        toppingCounts[item.id] += 1;
+        if (toppingCounts[item.id] === 2) selectedTopping = null;
+        renderToppings();
+        toppingMessage.textContent = recipe.toppings.every((topping) => toppingCounts[topping.id] >= 2)
+          ? 'Miam ! Toutes les garnitures sont là. Tu peux enfourner !'
+          : 'Bonne garniture ! Continue jusqu’à en mettre deux de chaque.';
+      }
+
+      function renderStage() {
+        document.querySelectorAll('[data-step]').forEach((item) => {
+          const number = Number(item.dataset.step);
+          item.classList.toggle('active', number === stage);
+          item.classList.toggle('done', number < stage);
+        });
+        const saucePanel = document.querySelector('#saucePanel');
+        const toppingPanel = document.querySelector('#toppingPanel');
+        const bakePanel = document.querySelector('#bakePanel');
+        const label = document.querySelector('#stepLabel');
+        const title = document.querySelector('#stageTitle');
+        const instructions = document.querySelector('#instructions');
+        const tip = document.querySelector('#tip');
+        saucePanel.hidden = stage !== 1;
+        toppingPanel.hidden = stage !== 2;
+        bakePanel.hidden = stage !== 3;
+        canvas.style.pointerEvents = stage === 1 ? 'auto' : 'none';
+        toppingLayer.style.pointerEvents = stage === 2 ? 'auto' : 'none';
+        if (stage === 1) {
+          label.textContent = 'ÉTAPE 1 · LA SAUCE';
+          title.textContent = 'La pâte est prête !';
+          instructions.textContent = 'Étale la sauce tomate sur la pâte, en faisant des mouvements circulaires. Le client attend sa pizza !';
+          tip.textContent = 'Astuce de chef : repasse sur les bords, juste avant la croûte. La sauce ne débordera pas !';
+          updateProgress();
+        } else if (stage === 2) {
+          label.textContent = 'ÉTAPE 2 · LES GARNITURES';
+          title.textContent = 'La recette du client';
+          instructions.textContent = `Le client a commandé une pizza ${recipe.name}. Choisis les ingrédients, puis dépose-les sur la pizza.`;
+          tip.textContent = 'Tu peux placer les ingrédients où tu veux sur la pizza.';
+          renderToppings();
+          toppingMessage.textContent = 'Prépare la commande du client.';
+        } else if (stage === 3) {
+          label.textContent = 'ÉTAPE 3 · AU FOUR';
+          title.textContent = 'Un petit tour au four';
+          instructions.textContent = 'La pizza est garnie. Enfourne-la et attends qu’elle soit bien chaude !';
+          mainAction.disabled = false;
+          mainAction.textContent = '🔥 Enfourner la pizza';
+          document.querySelector('#bakeMessage').textContent = 'Enfourne la pizza quand tu es prêt !';
+          document.querySelector('#bakeFill').style.width = '0%';
+          tip.textContent = 'Attention, le four est chaud !';
+        } else {
+          label.textContent = 'ÉTAPE 4 · À TABLE';
+          title.textContent = 'La pizza est prête !';
+          instructions.textContent = `${customer.name} attend sa commande. Sers-la pendant qu’elle est encore chaude !`;
+          mainAction.disabled = false;
+          mainAction.textContent = '🍽️ Servir au client';
+          tip.textContent = 'Après le service, un nouveau client passera sa commande.';
+        }
+      }
+
+      function loadOrder() {
+        recipe = recipes[(orderNumber - 1) % recipes.length];
+        customer = customers[(orderNumber - 1) % customers.length];
+        document.querySelector('#customerAvatar').textContent = customer.emoji;
+        document.querySelector('#customerName').textContent = customer.name;
+        document.querySelector('#customerOrder').textContent = `voudrait une pizza ${recipe.name} !`;
+        document.querySelector('#orderCount').textContent = `Commande ${orderNumber}`;
+        document.querySelector('#toppingOptions').replaceChildren();
+        toppingLayer.replaceChildren();
+        toppingCounts = Object.fromEntries(recipe.toppings.map((item) => [item.id, 0]));
+        selectedTopping = null;
         strokes.length = 0;
-        activeStroke = null;
-        hasCelebrated = false;
-        pizza.classList.remove('ready');
-        message.textContent = 'La sauce est prête. Fais-la glisser doucement sur la pâte !';
         setupCoverage();
         redraw();
+        stage = 1;
+        renderStage();
+        message.textContent = 'La sauce est prête. Fais-la glisser doucement sur la pâte !';
+      }
+
+      function startBaking() {
+        stage = 3;
+        renderStage();
+        mainAction.disabled = true;
+        mainAction.textContent = '⏳ La pizza cuit…';
+        const bakeFill = document.querySelector('#bakeFill');
+        const startedAt = Date.now();
+        bakeTimer = window.setInterval(() => {
+          const progress = Math.min(100, ((Date.now() - startedAt) / 3500) * 100);
+          bakeFill.style.width = `${progress}%`;
+          if (progress >= 100) {
+            window.clearInterval(bakeTimer);
+            bakeTimer = null;
+            document.querySelector('#bakeMessage').textContent = 'C’est cuit ! Ça sent bon !';
+            stage = 4;
+            renderStage();
+            document.querySelector('#message').textContent = `${customer.name} va se régaler !`;
+          }
+        }, 50);
+      }
+
+      function handleAction() {
+        if (stage === 1 && !mainAction.disabled) {
+          stage = 2;
+          renderStage();
+        } else if (stage === 2 && !mainAction.disabled) {
+          stage = 3;
+          renderStage();
+        } else if (stage === 3 && !mainAction.disabled) startBaking();
+        else if (stage === 4) {
+          document.querySelector('#customerAvatar').textContent = '😋';
+          document.querySelector('#customerOrder').textContent = 'Miam ! Merci pour cette délicieuse pizza !';
+          document.querySelector('#orderCount').textContent = 'Servie ✓';
+          document.querySelector('#stageTitle').textContent = 'Commande servie !';
+          document.querySelector('#instructions').textContent = 'Bravo, ton client est ravi. Un autre client arrive…';
+          mainAction.disabled = true;
+          mainAction.textContent = 'Un nouveau client arrive…';
+          stage = 0;
+          window.setTimeout(() => { orderNumber += 1; loadOrder(); }, 1500);
+        }
+      }
+
+      function resetCurrentOrder() {
+        if (bakeTimer !== null) window.clearInterval(bakeTimer);
+        bakeTimer = null;
+        loadOrder();
       }
 
       canvas.addEventListener('pointerdown', startPainting);
       canvas.addEventListener('pointermove', paint);
-      canvas.addEventListener('pointerup', stopPainting);
-      canvas.addEventListener('pointercancel', stopPainting);
-      document.querySelector('#reset').addEventListener('click', reset);
+      canvas.addEventListener('pointerup', () => { activeStroke = null; });
+      canvas.addEventListener('pointercancel', () => { activeStroke = null; });
+      toppingLayer.addEventListener('click', addTopping);
+      mainAction.addEventListener('click', handleAction);
+      document.querySelector('#reset').addEventListener('click', resetCurrentOrder);
       new ResizeObserver(setupCanvas).observe(canvas);
-      setupCoverage();
       setupCanvas();
+      loadOrder();
     })();
   </script>
 </body>
