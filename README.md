@@ -8,8 +8,6 @@ Ouvre [`index.html`](index.html) dans un navigateur. Choisis une difficulté, re
 
 ## Hébergement
 
-Pour publier le jeu, active GitHub Pages une première fois dans les [paramètres Pages du dépôt](https://github.com/leaslot05-crypto/test-creation-jeu/settings/pages), en choisissant **GitHub Actions** comme source. Le workflow publiera ensuite le site à chaque mise à jour de la branche `main`.
+Le site est publié avec GitHub Pages depuis la branche `main` (racine du dépôt). Chaque mise à jour de cette branche déclenche automatiquement une nouvelle publication.
 
-Une fois activé, le jeu sera disponible à l’adresse :
-
-**https://leaslot05-crypto.github.io/test-creation-jeu/**
+**Jouer en ligne : https://leaslot05-crypto.github.io/test-creation-jeu/**
