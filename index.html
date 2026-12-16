@@ -3,20 +3,18 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f6f7e9">
-  <meta name="description" content="Un jeu de memory amusant avec des animaux. Retourne les cartes et retrouve les paires !">
-  <title>Mémory sauvage — Le jeu des animaux</title>
+  <meta name="theme-color" content="#fff6e8">
+  <meta name="description" content="Étale la sauce tomate sur ta pizza avec la souris ou le doigt !">
+  <title>Pizzaïolo — À toi d'étaler la sauce !</title>
   <style>
     :root {
       color-scheme: light;
-      --ink: #24352e;
-      --muted: #748078;
-      --leaf: #397454;
-      --leaf-dark: #285d41;
-      --cream: #f6f7e9;
-      --card: #fffef8;
-      --line: #e6e9d8;
-      --coral: #f28a68;
+      --ink: #39291f;
+      --muted: #857365;
+      --tomato: #cb4934;
+      --tomato-dark: #9f3327;
+      --cream: #fff6e8;
+      --green: #587a4a;
       font-family: "Trebuchet MS", system-ui, sans-serif;
     }
     * { box-sizing: border-box; }
@@ -25,235 +23,308 @@
       min-height: 100vh;
       margin: 0;
       color: var(--ink);
-      background: radial-gradient(ellipse at 10% 12%, #e6f0d7 0, transparent 30%),
-                  radial-gradient(ellipse at 92% 84%, #f8e6d3 0, transparent 27%), var(--cream);
+      background: radial-gradient(ellipse at 10% 12%, #f6e5bb 0, transparent 34%),
+                  radial-gradient(ellipse at 92% 84%, #f5d8ca 0, transparent 30%), var(--cream);
     }
     button { font: inherit; }
-    .page { width: min(100% - 32px, 920px); margin: 0 auto; padding: 38px 0 30px; }
-    header { text-align: center; margin-bottom: 24px; }
-    .eyebrow { margin: 0 0 7px; color: var(--leaf); font-size: .75rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
-    h1 { margin: 0; font-size: clamp(2.15rem, 6vw, 3.6rem); line-height: 1; letter-spacing: -.055em; }
-    h1 span { color: var(--leaf); }
-    .intro { margin: 13px auto 0; max-width: 460px; color: var(--muted); line-height: 1.55; }
-    .game { width: min(100%, 700px); margin: 0 auto; }
-    .toolbar { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 17px; }
-    .stats { display: flex; gap: 10px; }
-    .stat { min-width: 90px; padding: 10px 15px; border: 1px solid var(--line); border-radius: 15px; background: #ffffffb8; text-align: center; }
-    .stat-label { display: block; color: var(--muted); font-size: .67rem; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; }
-    .stat strong { display: block; margin-top: 2px; font-size: 1.2rem; font-variant-numeric: tabular-nums; }
-    .toolbar-actions { display: flex; gap: 8px; }
-    .control, .difficulty button { border: 1px solid #dfe5d5; border-radius: 12px; color: var(--ink); background: #fffef8; cursor: pointer; transition: transform .15s, background .15s, border-color .15s; }
-    .control { padding: 10px 14px; font-weight: 700; }
-    .control:hover, .difficulty button:hover { transform: translateY(-2px); border-color: #aac5a7; }
-    .control.primary { color: white; border-color: var(--leaf); background: var(--leaf); }
-    .control.primary:hover { background: var(--leaf-dark); }
-    .control:focus-visible, .difficulty button:focus-visible, .tile:focus-visible { outline: 3px solid #efae56; outline-offset: 3px; }
-    .difficulty { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px; margin: 0 auto 18px; }
-    .difficulty-label { margin-right: 3px; color: var(--muted); font-size: .88rem; font-weight: 700; }
-    .difficulty button { padding: 7px 12px; font-size: .85rem; font-weight: 700; }
-    .difficulty button[aria-pressed="true"] { color: var(--leaf-dark); border-color: #a9c49f; background: #e5efd9; }
-    .board { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; perspective: 900px; }
-    .tile { position: relative; min-width: 0; aspect-ratio: 1.18; padding: 0; overflow: hidden; border: 0; border-radius: 17px; background: transparent; cursor: pointer; transform-style: preserve-3d; }
-    .tile-inner { position: absolute; inset: 0; display: grid; place-items: center; border: 2px solid #dce5d2; border-radius: inherit; background: linear-gradient(145deg, #6e9a6d, #477b5c); box-shadow: 0 5px 0 #d9e1d0, 0 9px 16px #32483312; transition: transform .34s cubic-bezier(.2,.8,.2,1), background .2s, border-color .2s; backface-visibility: hidden; }
-    .tile-inner::before { content: "✿"; color: #ffffffb5; font-size: clamp(1.7rem, 6vw, 2.7rem); }
-    .tile-face { position: absolute; inset: 0; display: grid; place-items: center; border: 2px solid #e8e8d8; border-radius: inherit; background: var(--card); box-shadow: 0 5px 0 #e7e5d7, 0 9px 16px #32483312; font-size: clamp(2.1rem, 8vw, 4rem); transform: rotateY(180deg); backface-visibility: hidden; transition: transform .34s cubic-bezier(.2,.8,.2,1); }
-    .tile[aria-pressed="true"] .tile-inner, .tile.is-matched .tile-inner { transform: rotateY(180deg); }
-    .tile[aria-pressed="true"] .tile-face, .tile.is-matched .tile-face { transform: rotateY(0); }
-    .tile.is-matched .tile-face { border-color: #bdd9b4; background: #eff8e9; }
-    .tile:disabled { cursor: default; }
-    .tile:disabled:not(.is-matched) { opacity: .8; }
-    .status { min-height: 27px; margin: 16px 0 0; color: var(--leaf-dark); text-align: center; font-weight: 700; }
-    .hint { margin: 5px 0 0; color: var(--muted); text-align: center; font-size: .82rem; }
-    .win { animation: pop .45s ease both; }
-    @keyframes pop { 50% { transform: scale(1.035); } }
-    @media (max-width: 560px) {
-      .page { padding-top: 28px; }
-      .toolbar { align-items: stretch; flex-direction: column; }
-      .stats { justify-content: center; }
-      .toolbar-actions { justify-content: center; }
-      .stat { flex: 1; }
-      .board { gap: 9px; }
-      .tile { border-radius: 13px; }
-      .tile-inner, .tile-face { border-radius: 13px; }
+    .page { width: min(100% - 32px, 840px); margin: 0 auto; padding: 34px 0 28px; }
+    header { text-align: center; margin-bottom: 20px; }
+    .eyebrow { margin: 0 0 7px; color: var(--tomato-dark); font-size: .75rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
+    h1 { margin: 0; font-size: clamp(2.2rem, 7vw, 3.8rem); line-height: 1; letter-spacing: -.055em; }
+    h1 span { color: var(--tomato); }
+    .intro { max-width: 490px; margin: 12px auto 0; color: var(--muted); line-height: 1.55; }
+    .game { display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, .75fr); align-items: center; gap: clamp(24px, 6vw, 62px); width: min(100%, 720px); margin: 0 auto; }
+    .pizza-wrap { display: grid; place-items: center; padding: 9px; }
+    .pizza {
+      position: relative;
+      width: min(100%, 410px);
+      aspect-ratio: 1;
+      overflow: hidden;
+      border: 7px solid #d99042;
+      border-radius: 50%;
+      background: radial-gradient(circle at 50% 50%, #f6d891 0 68%, #edbd6b 69% 76%, #d99243 77% 100%);
+      box-shadow: inset 0 0 0 3px #f4c578, inset 0 0 0 7px #c88035, 0 14px 28px #633e2929;
+      touch-action: none;
+      user-select: none;
     }
-    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; } }
+    .pizza::before {
+      position: absolute;
+      inset: 9%;
+      border: 2px solid #e8bc70;
+      border-radius: 50%;
+      content: "";
+      pointer-events: none;
+    }
+    .dough-speckle {
+      position: absolute;
+      inset: 12%;
+      border-radius: 50%;
+      opacity: .46;
+      background-image: radial-gradient(ellipse, #c99a56 0 1px, transparent 1.6px), radial-gradient(ellipse, #fff2c9 0 1.4px, transparent 2px);
+      background-position: 8px 15px, 22px 4px;
+      background-size: 37px 31px, 49px 43px;
+      pointer-events: none;
+    }
+    canvas { position: absolute; inset: 13%; width: 74%; height: 74%; border-radius: 50%; cursor: crosshair; touch-action: none; }
+    .side { padding: 8px 0; }
+    .step { display: inline-flex; align-items: center; gap: 7px; padding: 7px 11px; border: 1px solid #ecd8bd; border-radius: 99px; color: var(--tomato-dark); background: #fffaf1; font-size: .77rem; font-weight: 800; letter-spacing: .03em; }
+    .side h2 { margin: 15px 0 8px; font-size: clamp(1.35rem, 3vw, 1.8rem); letter-spacing: -.03em; }
+    .instructions { margin: 0; color: var(--muted); line-height: 1.6; }
+    .progress-card { margin: 22px 0 17px; padding: 15px; border: 1px solid #efdfc6; border-radius: 17px; background: #fffaf2c9; }
+    .progress-heading { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 9px; font-size: .87rem; font-weight: 800; }
+    #percentage { color: var(--tomato-dark); font-variant-numeric: tabular-nums; }
+    .track { height: 11px; overflow: hidden; border-radius: 99px; background: #f0e2d0; }
+    .fill { width: 0; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #e67646, #b93429); transition: width .18s ease; }
+    .message { min-height: 42px; margin: 12px 0 0; color: var(--green); font-size: .9rem; font-weight: 700; line-height: 1.45; }
+    .reset { width: 100%; padding: 12px 15px; border: 0; border-radius: 13px; color: white; background: var(--tomato); box-shadow: 0 4px 0 #a7362a; font-weight: 800; cursor: pointer; transition: transform .15s, background .15s; }
+    .reset:hover { transform: translateY(-2px); background: var(--tomato-dark); }
+    .reset:active { transform: translateY(1px); box-shadow: 0 2px 0 #a7362a; }
+    .reset:focus-visible { outline: 3px solid #d79b48; outline-offset: 3px; }
+    .tip { margin: 13px 0 0; color: var(--muted); font-size: .78rem; line-height: 1.45; }
+    @media (max-width: 620px) {
+      .page { padding-top: 26px; }
+      .game { grid-template-columns: 1fr; gap: 18px; }
+      .pizza-wrap { width: min(100%, 410px); margin: 0 auto; }
+      .pizza { width: min(100%, 350px); }
+      .side { width: min(100%, 410px); margin: 0 auto; padding: 0 4px; }
+      .side h2 { margin-top: 11px; }
+      .progress-card { margin: 15px 0 12px; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; } }
   </style>
 </head>
 <body>
   <main class="page">
     <header>
-      <p class="eyebrow">🌿 Un petit jeu pour les curieux</p>
-      <h1>Mémory <span>sauvage</span></h1>
-      <p class="intro">Les animaux se sont cachés ! Retourne les cartes et retrouve toutes les paires le plus vite possible.</p>
+      <p class="eyebrow">🍅 La mini-pizzeria</p>
+      <h1>Pizzaïolo <span>!</span></h1>
+      <p class="intro">À toi de jouer : étale la sauce tomate sur la pâte avant d’ajouter les garnitures.</p>
     </header>
 
-    <section class="game" aria-label="Jeu de memory des animaux">
-      <div class="toolbar">
-        <div class="stats" aria-label="Statistiques de la partie">
-          <div class="stat"><span class="stat-label">Coups</span><strong id="moves">0</strong></div>
-          <div class="stat"><span class="stat-label">Temps</span><strong id="timer">00:00</strong></div>
-          <div class="stat"><span class="stat-label">Record</span><strong id="best">—</strong></div>
-        </div>
-        <div class="toolbar-actions">
-          <button class="control" id="restart" type="button">↻ Recommencer</button>
-          <button class="control primary" id="shuffle" type="button">Nouvelle partie</button>
+    <section class="game" aria-label="Jeu de préparation de pizza">
+      <div class="pizza-wrap">
+        <div class="pizza" id="pizza" aria-label="Pizza à garnir">
+          <div class="dough-speckle" aria-hidden="true"></div>
+          <canvas id="sauce" aria-label="Zone de pizza : fais glisser pour étaler la sauce tomate"></canvas>
         </div>
       </div>
 
-      <div class="difficulty" role="group" aria-label="Choisir la difficulté">
-        <span class="difficulty-label">Difficulté :</span>
-        <button type="button" data-pairs="6" aria-pressed="true">Facile · 6 paires</button>
-        <button type="button" data-pairs="8" aria-pressed="false">Moyen · 8 paires</button>
-        <button type="button" data-pairs="12" aria-pressed="false">Expert · 12 paires</button>
+      <div class="side">
+        <span class="step">ÉTAPE 1 · LA SAUCE</span>
+        <h2>Étale comme un vrai pizzaïolo</h2>
+        <p class="instructions">Pose ton doigt ou la souris sur la sauce, puis fais des mouvements circulaires pour la répartir sur toute la pâte.</p>
+        <div class="progress-card">
+          <div class="progress-heading"><span>Pizza recouverte</span><span id="percentage">0 %</span></div>
+          <div class="track" id="progressTrack" role="progressbar" aria-label="Pizza recouverte de sauce" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="fill" id="progressFill"></div></div>
+          <p class="message" id="message" role="status" aria-live="polite">La sauce est prête. Fais-la glisser doucement sur la pâte !</p>
+        </div>
+        <button class="reset" id="reset" type="button">↻ Refaire ma pizza</button>
+        <p class="tip">Astuce de chef : repasse sur les bords, juste avant la croûte. La sauce ne débordera pas !</p>
       </div>
-
-      <div class="board" id="board" aria-label="Cartes d’animaux"></div>
-      <p class="status" id="status" role="status" aria-live="polite">Choisis deux cartes pour commencer !</p>
-      <p class="hint">Astuce : moins tu fais de coups, meilleur sera ton score.</p>
     </section>
   </main>
 
   <script>
     (() => {
-      const animals = [
-        { emoji: '🦊', name: 'renard' }, { emoji: '🐼', name: 'panda' },
-        { emoji: '🦁', name: 'lion' }, { emoji: '🐸', name: 'grenouille' },
-        { emoji: '🐧', name: 'pingouin' }, { emoji: '🐨', name: 'koala' },
-        { emoji: '🦋', name: 'papillon' }, { emoji: '🐢', name: 'tortue' },
-        { emoji: '🦉', name: 'hibou' }, { emoji: '🐙', name: 'pieuvre' },
-        { emoji: '🦒', name: 'girafe' }, { emoji: '🐬', name: 'dauphin' }
-      ];
-      const board = document.querySelector('#board');
-      const movesDisplay = document.querySelector('#moves');
-      const timerDisplay = document.querySelector('#timer');
-      const bestDisplay = document.querySelector('#best');
-      const status = document.querySelector('#status');
-      const difficultyButtons = [...document.querySelectorAll('[data-pairs]')];
-      let pairCount = 6;
-      let firstCard = null;
-      let locked = false;
-      let moves = 0;
-      let matchedPairs = 0;
-      let seconds = 0;
-      let timerId = null;
-      let mismatchId = null;
+      const canvas = document.querySelector('#sauce');
+      const context = canvas.getContext('2d');
+      const pizza = document.querySelector('#pizza');
+      const message = document.querySelector('#message');
+      const percentage = document.querySelector('#percentage');
+      const progressFill = document.querySelector('#progressFill');
+      const progressTrack = document.querySelector('#progressTrack');
+      const gridSize = 26;
+      const brushRadius = 0.052;
+      const strokes = [];
+      let coverage;
+      let eligibleCells;
+      let activeStroke = null;
+      let hasCelebrated = false;
 
-      function formatTime(value) {
-        return `${String(Math.floor(value / 60)).padStart(2, '0')}:${String(value % 60).padStart(2, '0')}`;
+      function setupCanvas() {
+        const rect = canvas.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const ratio = window.devicePixelRatio || 1;
+        canvas.width = Math.round(rect.width * ratio);
+        canvas.height = Math.round(rect.height * ratio);
+        context.setTransform(ratio, 0, 0, ratio, 0, 0);
+        redraw();
       }
 
-      function updateBest() {
-        const best = Number(localStorage.getItem(`memory-best-${pairCount}`));
-        bestDisplay.textContent = best ? `${best} coups` : '—';
+      function withPizzaClip(draw) {
+        const width = canvas.clientWidth;
+        const height = canvas.clientHeight;
+        const radius = Math.min(width, height) * 0.485;
+        context.save();
+        context.beginPath();
+        context.arc(width / 2, height / 2, radius, 0, Math.PI * 2);
+        context.clip();
+        draw(width, height);
+        context.restore();
       }
 
-      function startTimer() {
-        if (timerId !== null) return;
-        timerId = window.setInterval(() => {
-          seconds += 1;
-          timerDisplay.textContent = formatTime(seconds);
-        }, 1000);
+      function drawPoint(point, width) {
+        return { x: point.x * width, y: point.y * width };
       }
 
-      function stopTimer() {
-        if (timerId !== null) window.clearInterval(timerId);
-        timerId = null;
-      }
-
-      function finishGame() {
-        stopTimer();
-        const key = `memory-best-${pairCount}`;
-        const previous = Number(localStorage.getItem(key));
-        if (!previous || moves < previous) {
-          localStorage.setItem(key, String(moves));
-          updateBest();
-          status.textContent = `Bravo ! Nouveau record en ${moves} coups et ${formatTime(seconds)} ! 🏆`;
+      function drawStroke(stroke, width) {
+        if (!stroke.length) return;
+        const brush = width * brushRadius * 2;
+        const points = stroke.map((point) => drawPoint(point, width));
+        context.lineCap = 'round';
+        context.lineJoin = 'round';
+        context.strokeStyle = 'rgba(177, 47, 34, 0.90)';
+        context.lineWidth = brush;
+        context.beginPath();
+        context.moveTo(points[0].x, points[0].y);
+        if (points.length === 1) {
+          context.lineTo(points[0].x + 0.1, points[0].y + 0.1);
         } else {
-          status.textContent = `Bien joué ! Toutes les paires trouvées en ${formatTime(seconds)} ! 🎉`;
+          for (let index = 1; index < points.length; index += 1) {
+            const previous = points[index - 1];
+            const current = points[index];
+            const middleX = (previous.x + current.x) / 2;
+            const middleY = (previous.y + current.y) / 2;
+            context.quadraticCurveTo(previous.x, previous.y, middleX, middleY);
+          }
+          const last = points[points.length - 1];
+          context.lineTo(last.x, last.y);
         }
-        board.classList.add('win');
+        context.stroke();
+
+        context.globalAlpha = 0.28;
+        context.strokeStyle = '#ef7950';
+        context.lineWidth = brush * 0.42;
+        context.stroke();
+        context.globalAlpha = 1;
+
+        for (let index = 0; index < points.length; index += 3) {
+          const point = points[index];
+          const seed = Math.sin(point.x * 17.31 + point.y * 41.79 + index * 8.13) * 43758.5453;
+          const variation = seed - Math.floor(seed);
+          const radius = brush * (0.035 + variation * 0.035);
+          context.beginPath();
+          context.fillStyle = variation > 0.5 ? 'rgba(111, 35, 26, 0.42)' : 'rgba(255, 164, 91, 0.5)';
+          context.arc(point.x + (variation - 0.5) * brush * 0.45, point.y + (0.5 - variation) * brush * 0.4, radius, 0, Math.PI * 2);
+          context.fill();
+        }
       }
 
-      function reveal(card) {
-        if (locked || card.disabled || card === firstCard) return;
-        startTimer();
-        card.setAttribute('aria-pressed', 'true');
-        card.setAttribute('aria-label', `Carte révélée : ${card.dataset.name}`);
-        if (!firstCard) {
-          firstCard = card;
-          status.textContent = 'Bien ! Trouve la carte identique.';
-          return;
-        }
+      function redraw() {
+        const width = canvas.clientWidth;
+        const height = canvas.clientHeight;
+        if (!width || !height) return;
+        context.clearRect(0, 0, width, height);
+        withPizzaClip(() => strokes.forEach((stroke) => drawStroke(stroke, width)));
+      }
 
-        moves += 1;
-        movesDisplay.textContent = String(moves);
-        if (firstCard.dataset.animal === card.dataset.animal) {
-          firstCard.classList.add('is-matched');
-          card.classList.add('is-matched');
-          firstCard.disabled = true;
-          card.disabled = true;
-          firstCard = null;
-          matchedPairs += 1;
-          status.textContent = 'Paire trouvée ! Continue comme ça. ✨';
-          if (matchedPairs === pairCount) finishGame();
-        } else {
-          locked = true;
-          status.textContent = 'Pas tout à fait… Essaie encore !';
-          const previousCard = firstCard;
-          mismatchId = window.setTimeout(() => {
-            for (const hidden of [previousCard, card]) {
-              hidden.setAttribute('aria-pressed', 'false');
-              hidden.setAttribute('aria-label', 'Carte face cachée');
+      function setupCoverage() {
+        coverage = new Uint8Array(gridSize * gridSize);
+        eligibleCells = 0;
+        for (let row = 0; row < gridSize; row += 1) {
+          for (let column = 0; column < gridSize; column += 1) {
+            const x = (column + 0.5) / gridSize - 0.5;
+            const y = (row + 0.5) / gridSize - 0.5;
+            if (Math.hypot(x, y) <= 0.46) eligibleCells += 1;
+          }
+        }
+        updateProgress();
+      }
+
+      function markCoverage(point) {
+        const reach = brushRadius + 0.5 / gridSize;
+        const minColumn = Math.max(0, Math.floor((point.x - reach + 0.5) * gridSize));
+        const maxColumn = Math.min(gridSize - 1, Math.ceil((point.x + reach + 0.5) * gridSize));
+        const minRow = Math.max(0, Math.floor((point.y - reach + 0.5) * gridSize));
+        const maxRow = Math.min(gridSize - 1, Math.ceil((point.y + reach + 0.5) * gridSize));
+        for (let row = minRow; row <= maxRow; row += 1) {
+          for (let column = minColumn; column <= maxColumn; column += 1) {
+            const x = (column + 0.5) / gridSize - 0.5;
+            const y = (row + 0.5) / gridSize - 0.5;
+            const index = row * gridSize + column;
+            if (!coverage[index] && Math.hypot(x, y) <= 0.46 && Math.hypot(x - point.x, y - point.y) <= reach) {
+              coverage[index] = 1;
             }
-            firstCard = null;
-            locked = false;
-            mismatchId = null;
-          }, 850);
+          }
         }
       }
 
-      function newGame() {
-        stopTimer();
-        if (mismatchId !== null) window.clearTimeout(mismatchId);
-        mismatchId = null;
-        firstCard = null;
-        locked = false;
-        moves = 0;
-        matchedPairs = 0;
-        seconds = 0;
-        movesDisplay.textContent = '0';
-        timerDisplay.textContent = '00:00';
-        updateBest();
-        board.classList.remove('win');
-        status.textContent = 'Choisis deux cartes pour commencer !';
-        const deck = [...animals.slice(0, pairCount), ...animals.slice(0, pairCount)]
-          .map((animal, index) => ({ ...animal, id: index, sort: Math.random() }))
-          .sort((a, b) => a.sort - b.sort);
-        board.replaceChildren(...deck.map((animal) => {
-          const button = document.createElement('button');
-          button.className = 'tile';
-          button.type = 'button';
-          button.dataset.animal = animal.name;
-          button.dataset.name = animal.name;
-          button.setAttribute('aria-pressed', 'false');
-          button.setAttribute('aria-label', 'Carte face cachée');
-          button.innerHTML = `<span class="tile-inner" aria-hidden="true"></span><span class="tile-face" aria-hidden="true">${animal.emoji}</span>`;
-          button.addEventListener('click', () => reveal(button));
-          return button;
-        }));
-        board.style.gridTemplateColumns = pairCount === 6 ? 'repeat(4, minmax(0, 1fr))' : 'repeat(4, minmax(0, 1fr))';
+      function markSegment(from, to) {
+        const distance = Math.hypot(to.x - from.x, to.y - from.y);
+        const steps = Math.max(1, Math.ceil(distance / (brushRadius * 0.55)));
+        for (let step = 1; step <= steps; step += 1) {
+          const amount = step / steps;
+          markCoverage({ x: from.x + (to.x - from.x) * amount, y: from.y + (to.y - from.y) * amount });
+        }
       }
 
-      difficultyButtons.forEach((button) => {
-        button.addEventListener('click', () => {
-          pairCount = Number(button.dataset.pairs);
-          difficultyButtons.forEach((choice) => choice.setAttribute('aria-pressed', String(choice === button)));
-          newGame();
-        });
-      });
-      document.querySelector('#restart').addEventListener('click', newGame);
-      document.querySelector('#shuffle').addEventListener('click', newGame);
-      newGame();
+      function updateProgress() {
+        const covered = coverage.reduce((sum, cell) => sum + cell, 0);
+        const value = eligibleCells ? Math.round((covered / eligibleCells) * 100) : 0;
+        percentage.textContent = `${value} %`;
+        progressFill.style.width = `${value}%`;
+        progressTrack.setAttribute('aria-valuenow', String(value));
+        if (value >= 78 && !hasCelebrated) {
+          hasCelebrated = true;
+          message.textContent = 'Bravo, pizzaïolo ! Ta sauce est étalée comme il faut. 🍕';
+          pizza.classList.add('ready');
+        } else if (value < 78 && !hasCelebrated) {
+          message.textContent = value > 0
+            ? 'Bien joué ! Continue à étaler la sauce sur les zones claires.'
+            : 'La sauce est prête. Fais-la glisser doucement sur la pâte !';
+        }
+      }
+
+      function getPoint(event) {
+        const rect = canvas.getBoundingClientRect();
+        return { x: (event.clientX - rect.left) / rect.width, y: (event.clientY - rect.top) / rect.width };
+      }
+
+      function startPainting(event) {
+        if (event.button !== undefined && event.button !== 0) return;
+        event.preventDefault();
+        canvas.setPointerCapture(event.pointerId);
+        const point = getPoint(event);
+        activeStroke = [point];
+        strokes.push(activeStroke);
+        withPizzaClip((width) => drawStroke(activeStroke, width));
+        markCoverage(point);
+        updateProgress();
+      }
+
+      function paint(event) {
+        if (!activeStroke) return;
+        event.preventDefault();
+        const point = getPoint(event);
+        const previous = activeStroke[activeStroke.length - 1];
+        activeStroke.push(point);
+        withPizzaClip((width) => drawStroke([previous, point], width));
+        markSegment(previous, point);
+        updateProgress();
+      }
+
+      function stopPainting() {
+        activeStroke = null;
+      }
+
+      function reset() {
+        strokes.length = 0;
+        activeStroke = null;
+        hasCelebrated = false;
+        pizza.classList.remove('ready');
+        message.textContent = 'La sauce est prête. Fais-la glisser doucement sur la pâte !';
+        setupCoverage();
+        redraw();
+      }
+
+      canvas.addEventListener('pointerdown', startPainting);
+      canvas.addEventListener('pointermove', paint);
+      canvas.addEventListener('pointerup', stopPainting);
+      canvas.addEventListener('pointercancel', stopPainting);
+      document.querySelector('#reset').addEventListener('click', reset);
+      new ResizeObserver(setupCanvas).observe(canvas);
+      setupCoverage();
+      setupCanvas();
     })();
   </script>
 </body>

@@ -1,13 +1,11 @@
-# Mémory sauvage 🐾
+# Pizzaïolo 🍕
 
-Un jeu de memory en HTML, CSS et JavaScript, sans dépendance : retrouve les paires d’animaux et bats ton record !
+Un petit jeu de pizzeria en HTML, CSS et JavaScript, sans dépendance. Étale la sauce tomate sur la pâte en faisant glisser la souris ou le doigt : le pinceau suit ton geste, la sauce reste sur la pizza et la jauge montre la surface recouverte.
 
 ## Jouer
 
-Ouvre [`index.html`](index.html) dans un navigateur. Choisis une difficulté, retourne deux cartes et retrouve toutes les paires. Le meilleur score est enregistré dans le navigateur.
+Ouvre [`index.html`](index.html) dans un navigateur, puis étale la sauce sur la pâte. Quand la pizza est suffisamment recouverte, le jeu te félicite. Le bouton permet de recommencer.
 
-## Hébergement
+## Site en ligne
 
-Le site est publié avec GitHub Pages depuis la branche `main` (racine du dépôt). Chaque mise à jour de cette branche déclenche automatiquement une nouvelle publication.
-
-**Jouer en ligne : https://leaslot05-crypto.github.io/test-creation-jeu/**
+https://leaslot05-crypto.github.io/test-creation-jeu/
