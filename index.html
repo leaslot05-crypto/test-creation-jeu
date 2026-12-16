@@ -285,16 +285,16 @@
 
       function markCoverage(point) {
         const reach = brushRadius + 0.5 / gridSize;
-        const minColumn = Math.max(0, Math.floor((point.x - reach + 0.5) * gridSize));
-        const maxColumn = Math.min(gridSize - 1, Math.ceil((point.x + reach + 0.5) * gridSize));
-        const minRow = Math.max(0, Math.floor((point.y - reach + 0.5) * gridSize));
-        const maxRow = Math.min(gridSize - 1, Math.ceil((point.y + reach + 0.5) * gridSize));
+        const minColumn = Math.max(0, Math.floor((point.x - reach) * gridSize));
+        const maxColumn = Math.min(gridSize - 1, Math.ceil((point.x + reach) * gridSize));
+        const minRow = Math.max(0, Math.floor((point.y - reach) * gridSize));
+        const maxRow = Math.min(gridSize - 1, Math.ceil((point.y + reach) * gridSize));
         for (let row = minRow; row <= maxRow; row += 1) {
           for (let column = minColumn; column <= maxColumn; column += 1) {
             const x = (column + 0.5) / gridSize - 0.5;
             const y = (row + 0.5) / gridSize - 0.5;
             const index = row * gridSize + column;
-            if (!coverage[index] && Math.hypot(x, y) <= 0.46 && Math.hypot(x - point.x, y - point.y) <= reach) coverage[index] = 1;
+            if (!coverage[index] && Math.hypot(x, y) <= 0.46 && Math.hypot(x - (point.x - 0.5), y - (point.y - 0.5)) <= reach) coverage[index] = 1;
           }
         }
       }
