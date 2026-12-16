@@ -1,6 +1,6 @@
 # Pizzaïolo 🍕
 
-Un jeu de pizzeria en HTML, CSS et JavaScript, sans dépendance. Des clients viennent commander leur pizza : étale la sauce, ajoute les garnitures demandées, enfourne et sers la commande. De nouveaux clients arrivent ensuite !
+Un jeu de pizzeria en HTML, CSS et JavaScript, sans dépendance. Des clients viennent commander leur pizza : étale la sauce, étale le fromage au doigt ou à la souris, pose les olives, le jambon, le pepperoni ou d’autres garnitures, enfourne et sers la commande.
 
 ## Jouer
 

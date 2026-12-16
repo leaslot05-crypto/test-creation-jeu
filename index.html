@@ -55,7 +55,14 @@
     }
     canvas { position: absolute; z-index: 1; inset: 13%; width: 74%; height: 74%; border-radius: 50%; cursor: crosshair; touch-action: none; }
     .topping-layer { position: absolute; z-index: 2; inset: 13%; overflow: hidden; border-radius: 50%; pointer-events: none; }
-    .topping { position: absolute; transform: translate(-50%, -50%); font-size: clamp(18px, 5vw, 28px); filter: drop-shadow(0 1px 1px #68452966); pointer-events: none; animation: plop .2s ease-out both; }
+    #toppingCanvas { position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%; border-radius: 50%; cursor: crosshair; touch-action: none; }
+    .topping-pieces { position: absolute; z-index: 2; inset: 0; overflow: hidden; border-radius: 50%; pointer-events: none; }
+    .pizza-piece { position: absolute; transform: translate(-50%, -50%) rotate(var(--rotation, 0deg)); pointer-events: none; animation: plop .18s ease-out both; filter: drop-shadow(0 2px 1px #5f392755); }
+    .pizza-piece.olive { width: clamp(15px, 5vw, 23px); aspect-ratio: 1; border: 4px solid #26231f; border-radius: 50%; background: #7a2b22; box-shadow: inset 0 0 0 3px #111; }
+    .pizza-piece.pepperoni { width: clamp(25px, 7vw, 36px); aspect-ratio: 1; border: 2px solid #a62f28; border-radius: 50%; background: radial-gradient(circle at 28% 30%, #f3a07b 0 9%, transparent 10%), radial-gradient(circle at 70% 62%, #8f2924 0 8%, transparent 9%), #c84a3d; }
+    .pizza-piece.ham { width: clamp(28px, 8vw, 42px); height: clamp(17px, 5vw, 26px); border: 2px solid #cf7e78; border-radius: 55% 45% 60% 40%; background: linear-gradient(135deg, #f7bbb0, #d98b82); }
+    .pizza-piece.mushroom { width: clamp(24px, 7vw, 34px); height: clamp(19px, 6vw, 27px); border-radius: 60% 60% 35% 35%; background: linear-gradient(#f0d8ad 0 55%, #9c7c50 56%); box-shadow: inset 0 -4px 0 #8b6a45; }
+    .pizza-piece.pepper { width: clamp(24px, 7vw, 34px); height: clamp(20px, 6vw, 28px); border: 6px solid #5f963f; border-radius: 70% 35% 65% 35%; background: transparent; box-shadow: inset 0 0 0 2px #91bc63; }
     @keyframes plop { from { opacity: 0; scale: .35; } to { opacity: 1; scale: 1; } }
     .side { padding: 4px 0; }
     .customer { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; padding: 12px; border: 1px solid #efdfc6; border-radius: 17px; background: #fffaf2d9; }
@@ -120,7 +127,10 @@
         <div class="pizza" id="pizza" aria-label="Pizza en préparation">
           <div class="dough-speckle" aria-hidden="true"></div>
           <canvas id="sauce" aria-label="Étale la sauce sur la pâte en faisant glisser le doigt ou la souris"></canvas>
-          <div class="topping-layer" id="toppingLayer" aria-hidden="true"></div>
+          <div class="topping-layer" id="toppingLayer">
+            <canvas id="toppingCanvas" aria-label="Zone des garnitures : étale le fromage ou pose les morceaux"></canvas>
+            <div class="topping-pieces" id="toppingPieces" aria-hidden="true"></div>
+          </div>
         </div>
       </div>
 
@@ -149,7 +159,7 @@
         </div>
 
         <div class="topping-panel" id="toppingPanel" hidden>
-          <p class="topping-help">Choisis une garniture, puis touche la pizza pour la déposer. Il en faut deux de chaque !</p>
+          <p class="topping-help">Étale le fromage au doigt ou à la souris, puis pose les olives, le jambon ou le pepperoni sur la pizza.</p>
           <div class="topping-options" id="toppingOptions"></div>
           <p class="message" id="toppingMessage" role="status" aria-live="polite">Prépare la commande du client.</p>
         </div>
@@ -170,10 +180,10 @@
   <script>
     (() => {
       const recipes = [
-        { name: 'fromage et pepperoni', toppings: [{ id: 'cheese', label: 'Fromage', emoji: '🧀' }, { id: 'pepperoni', label: 'Pepperoni', emoji: '🍕' }] },
-        { name: 'fromage et champignons', toppings: [{ id: 'cheese', label: 'Fromage', emoji: '🧀' }, { id: 'mushroom', label: 'Champignons', emoji: '🍄' }] },
-        { name: 'fromage et olives', toppings: [{ id: 'cheese', label: 'Fromage', emoji: '🧀' }, { id: 'olive', label: 'Olives', emoji: '🫒' }] },
-        { name: 'fromage et poivrons', toppings: [{ id: 'cheese', label: 'Fromage', emoji: '🧀' }, { id: 'pepper', label: 'Poivrons', emoji: '🫑' }] }
+        { name: 'fromage et pepperoni', toppings: [{ id: 'cheese', label: 'Fromage', emoji: '🧀', spread: true }, { id: 'pepperoni', label: 'Pepperoni', emoji: '●', target: 4 }] },
+        { name: 'fromage, olives et jambon', toppings: [{ id: 'cheese', label: 'Fromage', emoji: '🧀', spread: true }, { id: 'olive', label: 'Olives', emoji: '●', target: 4 }, { id: 'ham', label: 'Jambon', emoji: '◒', target: 3 }] },
+        { name: 'fromage et champignons', toppings: [{ id: 'cheese', label: 'Fromage', emoji: '🧀', spread: true }, { id: 'mushroom', label: 'Champignons', emoji: '♠', target: 4 }] },
+        { name: 'fromage et poivrons', toppings: [{ id: 'cheese', label: 'Fromage', emoji: '🧀', spread: true }, { id: 'pepper', label: 'Poivrons', emoji: '◒', target: 4 }] }
       ];
       const customers = [
         { name: 'Léa la renarde', emoji: '🦊' }, { name: 'Oscar le panda', emoji: '🐼' },
@@ -184,6 +194,9 @@
       const context = canvas.getContext('2d');
       const pizza = document.querySelector('#pizza');
       const toppingLayer = document.querySelector('#toppingLayer');
+      const toppingPieces = document.querySelector('#toppingPieces');
+      const toppingCanvas = document.querySelector('#toppingCanvas');
+      const toppingContext = toppingCanvas.getContext('2d');
       const message = document.querySelector('#message');
       const percentage = document.querySelector('#percentage');
       const progressFill = document.querySelector('#progressFill');
@@ -204,6 +217,9 @@
       let selectedTopping = null;
       let toppingCounts = {};
       let bakeTimer = null;
+      let cheeseCoverage = new Uint8Array(gridSize * gridSize);
+      let cheeseCovered = 0;
+      let cheeseActive = false;
 
       function setupCanvas() {
         const rect = canvas.getBoundingClientRect();
@@ -213,6 +229,83 @@
         canvas.height = Math.round(rect.height * ratio);
         context.setTransform(ratio, 0, 0, ratio, 0, 0);
         redraw();
+      }
+
+      function setupToppingCanvas() {
+        const rect = toppingCanvas.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const ratio = window.devicePixelRatio || 1;
+        toppingCanvas.width = Math.round(rect.width * ratio);
+        toppingCanvas.height = Math.round(rect.height * ratio);
+        toppingContext.setTransform(ratio, 0, 0, ratio, 0, 0);
+      }
+
+      function clearCheese() {
+        toppingContext.clearRect(0, 0, toppingCanvas.clientWidth, toppingCanvas.clientHeight);
+        cheeseCoverage = new Uint8Array(gridSize * gridSize);
+        cheeseCovered = 0;
+      }
+
+      function getToppingPoint(event) {
+        const rect = toppingCanvas.getBoundingClientRect();
+        return {
+          x: (event.clientX - rect.left) / rect.width,
+          y: (event.clientY - rect.top) / rect.height
+        };
+      }
+
+      function isInsidePizza(point) {
+        return Math.hypot(point.x - 0.5, point.y - 0.5) <= 0.47;
+      }
+
+      function drawCheese(from, to) {
+        const width = toppingCanvas.clientWidth;
+        const height = toppingCanvas.clientHeight;
+        toppingContext.save();
+        toppingContext.beginPath();
+        toppingContext.arc(width / 2, height / 2, Math.min(width, height) * 0.49, 0, Math.PI * 2);
+        toppingContext.clip();
+        toppingContext.lineCap = 'round';
+        toppingContext.lineJoin = 'round';
+        toppingContext.strokeStyle = '#f8df75';
+        toppingContext.shadowColor = '#d0a84a';
+        toppingContext.shadowBlur = width * 0.018;
+        toppingContext.lineWidth = width * 0.085;
+        toppingContext.beginPath();
+        toppingContext.moveTo(from.x * width, from.y * height);
+        toppingContext.lineTo(to.x * width, to.y * height);
+        toppingContext.stroke();
+        toppingContext.shadowBlur = 0;
+        toppingContext.strokeStyle = '#fff1a8';
+        toppingContext.globalAlpha = 0.72;
+        toppingContext.lineWidth = width * 0.035;
+        toppingContext.beginPath();
+        toppingContext.moveTo(from.x * width, from.y * height);
+        toppingContext.lineTo(to.x * width, to.y * height);
+        toppingContext.stroke();
+        toppingContext.restore();
+        toppingContext.globalAlpha = 1;
+      }
+
+      function markCheese(point) {
+        const reach = 0.09;
+        for (let row = 0; row < gridSize; row += 1) {
+          for (let column = 0; column < gridSize; column += 1) {
+            const x = (column + 0.5) / gridSize;
+            const y = (row + 0.5) / gridSize;
+            const index = row * gridSize + column;
+            if (!cheeseCoverage[index] && isInsidePizza({ x, y }) && Math.hypot(x - point.x, y - point.y) <= reach) {
+              cheeseCoverage[index] = 1;
+              cheeseCovered += 1;
+            }
+          }
+        }
+        const targetCoverage = 24;
+        if (cheeseCovered >= targetCoverage && toppingCounts.cheese !== 1) {
+          toppingCounts.cheese = 1;
+          renderToppings();
+          toppingMessage.textContent = 'Le fromage est étalé. Ajoute maintenant les autres garnitures.';
+        }
       }
 
       function withPizzaClip(draw) {
@@ -357,40 +450,44 @@
           button.className = 'topping-choice';
           button.type = 'button';
           button.dataset.id = item.id;
-          button.innerHTML = `<span>${item.emoji} ${item.label}</span><span class="topping-count">${toppingCounts[item.id] || 0}/2</span>`;
-          button.disabled = toppingCounts[item.id] >= 2;
+          const target = item.target || 1;
+          const count = toppingCounts[item.id] || 0;
+          button.innerHTML = `<span>${item.emoji} ${item.label}</span><span class="topping-count">${count}/${target}</span>`;
+          button.disabled = count >= target;
           button.classList.toggle('selected', selectedTopping === item.id);
           button.addEventListener('click', () => {
             selectedTopping = item.id;
-            toppingMessage.textContent = `Dépose ${item.label.toLowerCase()} sur la pizza (${toppingCounts[item.id] || 0}/2).`;
+            toppingMessage.textContent = item.spread
+              ? 'Fais glisser ton doigt ou la souris sur la pizza pour étaler le fromage.'
+              : `Pose ${item.label.toLowerCase()} sur la pizza (${count}/${target}).`;
             renderToppings();
           });
           return button;
         }));
-        mainAction.disabled = !recipe.toppings.every((item) => toppingCounts[item.id] >= 2);
+        mainAction.disabled = !recipe.toppings.every((item) => toppingCounts[item.id] >= (item.target || 1));
         mainAction.textContent = 'Continuer vers le four →';
       }
 
       function addTopping(event) {
         if (stage !== 2 || !selectedTopping) return;
         const item = recipe.toppings.find((topping) => topping.id === selectedTopping);
-        if (!item || toppingCounts[item.id] >= 2) return;
+        if (!item || item.spread || toppingCounts[item.id] >= item.target) return;
         const rect = toppingLayer.getBoundingClientRect();
         const x = (event.clientX - rect.left) / rect.width;
         const y = (event.clientY - rect.top) / rect.height;
         if (Math.hypot(x - 0.5, y - 0.5) > 0.47) return;
         const piece = document.createElement('span');
-        piece.className = 'topping';
-        piece.textContent = item.emoji;
+        piece.className = `pizza-piece ${item.id}`;
         piece.style.left = `${x * 100}%`;
         piece.style.top = `${y * 100}%`;
-        toppingLayer.append(piece);
+        piece.style.setProperty('--rotation', `${Math.round(Math.random() * 180 - 90)}deg`);
+        toppingPieces.append(piece);
         toppingCounts[item.id] += 1;
-        if (toppingCounts[item.id] === 2) selectedTopping = null;
+        if (toppingCounts[item.id] === item.target) selectedTopping = null;
         renderToppings();
-        toppingMessage.textContent = recipe.toppings.every((topping) => toppingCounts[topping.id] >= 2)
+        toppingMessage.textContent = recipe.toppings.every((topping) => toppingCounts[topping.id] >= (topping.target || 1))
           ? 'Miam ! Toutes les garnitures sont là. Tu peux enfourner !'
-          : 'Bonne garniture ! Continue jusqu’à en mettre deux de chaque.';
+          : `Bonne garniture ! Continue jusqu’à atteindre ${item.target} morceaux.`;
       }
 
       function renderStage() {
@@ -411,6 +508,7 @@
         bakePanel.hidden = stage !== 3;
         canvas.style.pointerEvents = stage === 1 ? 'auto' : 'none';
         toppingLayer.style.pointerEvents = stage === 2 ? 'auto' : 'none';
+        toppingCanvas.style.pointerEvents = stage === 2 ? 'auto' : 'none';
         if (stage === 1) {
           label.textContent = 'ÉTAPE 1 · LA SAUCE';
           title.textContent = 'La pâte est prête !';
@@ -451,7 +549,9 @@
         document.querySelector('#customerOrder').textContent = `voudrait une pizza ${recipe.name} !`;
         document.querySelector('#orderCount').textContent = `Commande ${orderNumber}`;
         document.querySelector('#toppingOptions').replaceChildren();
-        toppingLayer.replaceChildren();
+        toppingPieces.replaceChildren();
+        clearCheese();
+        setupToppingCanvas();
         toppingCounts = Object.fromEntries(recipe.toppings.map((item) => [item.id, 0]));
         selectedTopping = null;
         strokes.length = 0;
@@ -510,14 +610,48 @@
         loadOrder();
       }
 
+      function handleToppingPointerDown(event) {
+        if (stage !== 2 || !selectedTopping) return;
+        const item = recipe.toppings.find((topping) => topping.id === selectedTopping);
+        if (!item) return;
+        event.preventDefault();
+        if (item.spread) {
+          cheeseActive = true;
+          toppingCanvas.setPointerCapture(event.pointerId);
+          const point = getToppingPoint(event);
+          if (!isInsidePizza(point)) return;
+          drawCheese(point, point);
+          markCheese(point);
+        } else {
+          addTopping(event);
+        }
+      }
+
+      function handleToppingPointerMove(event) {
+        if (stage !== 2 || !cheeseActive) return;
+        event.preventDefault();
+        const point = getToppingPoint(event);
+        if (!isInsidePizza(point)) return;
+        const rect = toppingCanvas.getBoundingClientRect();
+        const previousX = event.movementX / rect.width;
+        const previousY = event.movementY / rect.height;
+        const previous = { x: point.x - previousX, y: point.y - previousY };
+        drawCheese(previous, point);
+        markCheese(point);
+      }
+
       canvas.addEventListener('pointerdown', startPainting);
       canvas.addEventListener('pointermove', paint);
       canvas.addEventListener('pointerup', () => { activeStroke = null; });
       canvas.addEventListener('pointercancel', () => { activeStroke = null; });
-      toppingLayer.addEventListener('click', addTopping);
+      toppingCanvas.addEventListener('pointerdown', handleToppingPointerDown);
+      toppingCanvas.addEventListener('pointermove', handleToppingPointerMove);
+      toppingCanvas.addEventListener('pointerup', () => { cheeseActive = false; });
+      toppingCanvas.addEventListener('pointercancel', () => { cheeseActive = false; });
       mainAction.addEventListener('click', handleAction);
       document.querySelector('#reset').addEventListener('click', resetCurrentOrder);
       new ResizeObserver(setupCanvas).observe(canvas);
+      new ResizeObserver(setupToppingCanvas).observe(toppingCanvas);
       setupCanvas();
       loadOrder();
     })();
